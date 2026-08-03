@@ -367,6 +367,16 @@ body{font-family:'DM Sans',sans-serif;background:#f0eeff;color:var(--g800);min-h
         <span id="rem-badge" style="margin-left:auto;background:#22c55e;color:white;font-size:10px;padding:1px 7px;border-radius:10px;font-weight:600">3</span>
       </button>
 
+      <div class="nav-section" id="fin-section">Finanzas</div>
+      <button class="nav-item" id="nav-egresos" onclick="nav('egresos',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Egresos
+      </button>
+      <button class="nav-item" id="nav-reportes" onclick="nav('reportes',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Reportes
+      </button>
+
       <div class="nav-section" id="sys-section">Sistema</div>
       <button class="nav-item" id="nav-config" onclick="nav('config',this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93A10 10 0 1 0 4.93 19.07 10 10 0 0 0 19.07 4.93z"/></svg>
@@ -392,6 +402,8 @@ body{font-family:'DM Sans',sans-serif;background:#f0eeff;color:var(--g800);min-h
           <div class="stat-card"><div class="stat-number">142</div><div class="stat-label">Pacientes activos</div><div class="stat-change">↑ 3 este mes</div></div>
           <div class="stat-card"><div class="stat-number">3</div><div class="stat-label">Recordatorios</div><div class="stat-change" style="color:#f59e0b">Para enviar hoy</div></div>
           <div class="stat-card" id="stat-billing"><div class="stat-number">$185k</div><div class="stat-label">Facturado este mes</div><div class="stat-change">↑ 12% vs mes ant.</div></div>
+          <div class="stat-card" id="stat-deuda"><div class="stat-number" id="stat-deuda-num">$0</div><div class="stat-label">Deuda pendiente</div></div>
+          <div class="stat-card" id="stat-egresos"><div class="stat-number" id="stat-egresos-num">$0</div><div class="stat-label">Egresos este mes</div></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 340px;gap:20px" class="dash-grid">
           <div class="card">
@@ -474,7 +486,7 @@ body{font-family:'DM Sans',sans-serif;background:#f0eeff;color:var(--g800);min-h
       <!-- ──── SCHEDULE ──── -->
       <div class="page" id="page-schedule">
         <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between">
-          <div><div class="page-title">Turnos del día</div><div class="page-sub">Jueves 29 de mayo de 2025</div></div>
+          <div><div class="page-title">Turnos del día</div><div class="page-sub" id="sched-date-label">Turnos de hoy</div></div>
           <button class="btn btn-violet" onclick="openM('modal-apt')">＋ Nuevo turno</button>
         </div>
         <div class="card" style="overflow:hidden">
@@ -482,6 +494,86 @@ body{font-family:'DM Sans',sans-serif;background:#f0eeff;color:var(--g800);min-h
             <div id="sched-times" style="border-right:1px solid var(--v100)"></div>
             <div id="sched-slots"></div>
           </div>
+        </div>
+      </div>
+
+      <!-- ──── EGRESOS ──── -->
+      <div class="page" id="page-egresos">
+        <div class="page-header"><div class="page-title">Egresos</div><div class="page-sub">Gastos del consultorio</div></div>
+        <div class="stat-grid" id="egr-stats">
+          <div class="stat-card"><div class="stat-number" id="egr-stat-total">$0</div><div class="stat-label">Total del mes</div></div>
+          <div class="stat-card"><div class="stat-number" id="egr-stat-impuestos">$0</div><div class="stat-label">Impuestos</div></div>
+          <div class="stat-card"><div class="stat-number" id="egr-stat-insumos">$0</div><div class="stat-label">Insumos</div></div>
+          <div class="stat-card"><div class="stat-number" id="egr-stat-servicios">$0</div><div class="stat-label">Servicios</div></div>
+        </div>
+        <div class="card-sm" style="margin-bottom:20px">
+          <div class="section-title">Registrar egreso</div>
+          <div class="form-grid form-2">
+            <div class="form-group"><label class="form-label">Categoría</label>
+              <select class="form-select" id="egr-cat"><option>Impuestos</option><option>Servicios</option><option>Insumos</option><option>Gastos varios</option></select>
+            </div>
+            <div class="form-group"><label class="form-label">Fecha</label><input class="form-input" type="date" id="egr-fecha"></div>
+            <div class="form-group"><label class="form-label">Monto</label><input class="form-input" type="number" id="egr-monto" placeholder="$0"></div>
+            <div class="form-group"><label class="form-label">Descripción</label><input class="form-input" id="egr-desc" placeholder="Opcional"></div>
+          </div>
+          <button class="btn btn-violet" style="margin-top:10px" onclick="guardarEgreso()">Guardar egreso</button>
+        </div>
+        <div class="card" style="overflow:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:13px">
+            <thead>
+              <tr style="text-align:left;color:var(--g500);font-size:11px;text-transform:uppercase">
+                <th style="padding:8px 6px">Fecha</th><th style="padding:8px 6px">Categoría</th>
+                <th style="padding:8px 6px">Descripción</th><th style="padding:8px 6px;text-align:right">Monto</th>
+                <th style="padding:8px 6px"></th>
+              </tr>
+            </thead>
+            <tbody id="egr-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ──── REPORTES ──── -->
+      <div class="page" id="page-reportes">
+        <div class="page-header"><div class="page-title">Reportes</div><div class="page-sub">Ingresos, egresos y deudores por período</div></div>
+        <div class="card-sm" style="margin-bottom:20px;display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
+          <div class="form-group" style="margin:0"><label class="form-label">Mes</label>
+            <select class="form-select" id="rep-mes">
+              <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option>
+              <option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option>
+              <option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option>
+              <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0"><label class="form-label">Año</label><input class="form-input" type="number" id="rep-anio" style="width:100px"></div>
+          <button class="btn btn-violet" onclick="renderReportes()">Aplicar</button>
+        </div>
+        <div class="stat-grid" style="grid-template-columns:repeat(3,1fr)">
+          <div class="stat-card"><div class="stat-number" id="rep-ingresos">$0</div><div class="stat-label">Ingresos</div></div>
+          <div class="stat-card"><div class="stat-number" id="rep-egresos">$0</div><div class="stat-label">Egresos</div></div>
+          <div class="stat-card"><div class="stat-number" id="rep-balance">$0</div><div class="stat-label">Balance</div></div>
+        </div>
+        <div class="card" style="margin-bottom:20px;overflow:auto">
+          <div class="section-title">Facturación por paciente</div>
+          <table style="width:100%;border-collapse:collapse;font-size:13px">
+            <thead>
+              <tr style="text-align:left;color:var(--g500);font-size:11px;text-transform:uppercase">
+                <th style="padding:8px 6px">Paciente</th><th style="padding:8px 6px;text-align:right">Total</th>
+                <th style="padding:8px 6px;text-align:right">Pagado</th><th style="padding:8px 6px;text-align:right">Adeudado</th>
+              </tr>
+            </thead>
+            <tbody id="rep-pacientes-tbody"></tbody>
+          </table>
+        </div>
+        <div class="card" style="overflow:auto">
+          <div class="section-title">Deudores</div>
+          <table style="width:100%;border-collapse:collapse;font-size:13px">
+            <thead>
+              <tr style="text-align:left;color:var(--g500);font-size:11px;text-transform:uppercase">
+                <th style="padding:8px 6px">Paciente</th><th style="padding:8px 6px;text-align:right">Monto adeudado</th>
+              </tr>
+            </thead>
+            <tbody id="rep-deudores-tbody"></tbody>
+          </table>
         </div>
       </div>
 
@@ -831,6 +923,29 @@ const _hoy = new Date();
 let calY = _hoy.getFullYear(), calM = _hoy.getMonth(), selDay = _hoy.getDate();
 let waData = {};
 let pendingFiles = [];
+let PERMS = { historia_clinica:false, pagos:false, facturacion:false };
+
+function pad2(n){ return String(n).padStart(2,'0'); }
+const _yyyy = _hoy.getFullYear(), _mm = pad2(_hoy.getMonth()+1);
+
+// ── EGRESOS (mock) ──
+let egresosSeq = 5;
+let EGRESOS = [
+  {id:1, fecha:`${_yyyy}-${_mm}-05`, categoria:'Impuestos', monto:22000, descripcion:'Monotributo'},
+  {id:2, fecha:`${_yyyy}-${_mm}-10`, categoria:'Servicios', monto:15000, descripcion:'Internet y luz'},
+  {id:3, fecha:`${_yyyy}-${_mm}-15`, categoria:'Insumos', monto:28000, descripcion:'Material odontológico'},
+  {id:4, fecha:`${_yyyy}-${_mm}-20`, categoria:'Gastos varios', monto:6000, descripcion:'Limpieza del consultorio'},
+];
+
+// ── REPORTES (mock, derivado de las historias clínicas de ejemplo) ──
+const REP_PACIENTES = [
+  {nombre:'Laura Fernández', total:30000, pagado:30000, deuda:0},
+  {nombre:'Marcos Ruiz',     total:8000,  pagado:8000,  deuda:0},
+  {nombre:'Ana Gómez',       total:15000, pagado:15000, deuda:0},
+  {nombre:'Roberto Silva',   total:28000, pagado:28000, deuda:0},
+  {nombre:'Cecilia Torres',  total:9000,  pagado:0,     deuda:9000},
+  {nombre:'Pedro Martínez',  total:4500,  pagado:0,     deuda:4500},
+];
 
 // ── ROLE & LOGIN ──
 function selectRole(r) {
@@ -854,20 +969,38 @@ function doLogin() {
   document.getElementById('topbar-date').textContent = ds;
   document.getElementById('dash-sub').textContent = 'Hoy es ' + ds;
 
-  // Secretary restrictions: hide config, backup, billing stat
+  // Secretary restrictions: hide config, backup, finanzas, billing stat
   if(role==='secretary') {
     document.getElementById('nav-config').style.display = 'none';
     document.getElementById('nav-backup').style.display = 'none';
     document.getElementById('sys-section').style.display = 'none';
+    document.getElementById('nav-egresos').style.display = 'none';
+    document.getElementById('nav-reportes').style.display = 'none';
+    document.getElementById('fin-section').style.display = 'none';
     document.getElementById('stat-billing').style.display = 'none';
+    document.getElementById('stat-deuda').style.display = 'none';
+    document.getElementById('stat-egresos').style.display = 'none';
     document.getElementById('btn-new-history').style.display = 'none';
   } else {
     document.getElementById('nav-config').style.display = '';
     document.getElementById('nav-backup').style.display = '';
     document.getElementById('sys-section').style.display = '';
+    document.getElementById('nav-egresos').style.display = '';
+    document.getElementById('nav-reportes').style.display = '';
+    document.getElementById('fin-section').style.display = '';
     document.getElementById('stat-billing').style.display = '';
+    document.getElementById('stat-deuda').style.display = '';
+    document.getElementById('stat-egresos').style.display = '';
     document.getElementById('btn-new-history').style.display = '';
   }
+  const schedLbl = document.getElementById('sched-date-label');
+  if(schedLbl) schedLbl.textContent = ds.charAt(0).toUpperCase() + ds.slice(1);
+
+  const deudaTotal = REP_PACIENTES.reduce((s,p)=>s+p.deuda,0);
+  const egresosTotal = EGRESOS.reduce((s,e)=>s+e.monto,0);
+  document.getElementById('stat-deuda-num').textContent = '$' + deudaTotal.toLocaleString('es-AR');
+  document.getElementById('stat-egresos-num').textContent = '$' + egresosTotal.toLocaleString('es-AR');
+
   renderCal(); renderPatients(); renderHPatientList(); renderSchedule();
 }
 
@@ -883,6 +1016,8 @@ function nav(id, el) {
   const pg = document.getElementById('page-'+id);
   if(pg) pg.classList.add('active');
   if(el) el.classList.add('active');
+  if(id==='egresos') renderEgresos();
+  if(id==='reportes') renderReportes();
 }
 
 function navRestricted(id, el) {
@@ -940,8 +1075,8 @@ function renderCal() {
   const prev = new Date(calY,calM,0).getDate();
   for(let i=0;i<first;i++) addDayCell(grid,prev-first+i+1,'other-month',null);
   for(let d=1;d<=total;d++){
-    const isToday=calY===2025&&calM===4&&d===29;
-    const isSel=d===selDay&&calY===2025&&calM===4;
+    const isToday=calY===_hoy.getFullYear()&&calM===_hoy.getMonth()&&d===_hoy.getDate();
+    const isSel=d===selDay&&calY===_hoy.getFullYear()&&calM===_hoy.getMonth();
     addDayCell(grid,d,(isToday?'today':'')+(isSel?' selected':''),d);
   }
   const used=first+total;
@@ -962,7 +1097,8 @@ function addDayCell(grid,d,cls,clickD){
 function selectDay(d){
   selDay=d; renderCal();
   const lbl=document.getElementById('sel-day-label');
-  if(lbl) lbl.textContent=(calY===2025&&calM===4&&d===29?'Hoy · ':'')+d+' de '+MONTHS[calM].toLowerCase();
+  const esHoy=calY===_hoy.getFullYear()&&calM===_hoy.getMonth()&&d===_hoy.getDate();
+  if(lbl) lbl.textContent=(esHoy?'Hoy · ':'')+d+' de '+MONTHS[calM].toLowerCase();
   const cont=document.getElementById('day-apts');
   if(!cont) return;
   const apts=APPOINTMENTS[d]||[];
@@ -987,7 +1123,7 @@ function renderSchedule(){
   const sc=document.getElementById('sched-slots');
   if(!tc||!sc) return;
   tc.innerHTML='';sc.innerHTML='';
-  const apts=APPOINTMENTS[29]||[];
+  const apts=APPOINTMENTS[_hoy.getDate()]||[];
   times.forEach(t=>{
     const ts=document.createElement('div');ts.className='time-slot';ts.textContent=t;tc.appendChild(ts);
     const slot=document.createElement('div');
@@ -1142,6 +1278,102 @@ function openWA(){
   window.open('https://wa.me/54'+waData.phone+'?text='+encodeURIComponent(waData.msg),'_blank');
   closeM('modal-wa');
   showToast('WhatsApp abierto — confirmá el envío en la app');
+}
+
+// ── PERMISOS (secretaría) ──
+function updatePerm(key, checked) {
+  PERMS[key] = checked;
+  showToast('✓ Permiso actualizado (demo)');
+}
+
+// ── EGRESOS ──
+function renderEgresos() {
+  const tbody = document.getElementById('egr-tbody');
+  if (!tbody) return;
+  const fEl = document.getElementById('egr-fecha');
+  if (fEl && !fEl.value) fEl.value = `${_yyyy}-${_mm}-${pad2(_hoy.getDate())}`;
+
+  let total = 0, impuestos = 0, insumos = 0, servicios = 0;
+  EGRESOS.forEach(e => {
+    total += e.monto;
+    if (e.categoria === 'Impuestos') impuestos += e.monto;
+    if (e.categoria === 'Insumos')   insumos   += e.monto;
+    if (e.categoria === 'Servicios') servicios += e.monto;
+  });
+  document.getElementById('egr-stat-total').textContent     = '$' + total.toLocaleString('es-AR');
+  document.getElementById('egr-stat-impuestos').textContent = '$' + impuestos.toLocaleString('es-AR');
+  document.getElementById('egr-stat-insumos').textContent   = '$' + insumos.toLocaleString('es-AR');
+  document.getElementById('egr-stat-servicios').textContent = '$' + servicios.toLocaleString('es-AR');
+
+  if (!EGRESOS.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="padding:20px;text-align:center;color:var(--g400)">Sin egresos este mes</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = EGRESOS.slice().sort((a,b)=>a.fecha<b.fecha?1:-1).map(e => `
+    <tr style="border-top:1px solid var(--v100)">
+      <td style="padding:8px 6px">${e.fecha}</td>
+      <td style="padding:8px 6px"><span class="badge badge-pending">${e.categoria}</span></td>
+      <td style="padding:8px 6px;color:var(--g500)">${e.descripcion || ''}</td>
+      <td style="padding:8px 6px;text-align:right;font-weight:600">$${e.monto.toLocaleString('es-AR')}</td>
+      <td style="padding:8px 6px;text-align:right">
+        <button onclick="eliminarEgreso(${e.id})" style="background:#fee2e2;border:1px solid #fecaca;border-radius:4px;padding:2px 8px;font-size:11px;color:#dc2626;cursor:pointer">Eliminar</button>
+      </td>
+    </tr>`).join('');
+}
+
+function guardarEgreso() {
+  const categoria   = document.getElementById('egr-cat').value;
+  const fecha       = document.getElementById('egr-fecha').value;
+  const monto       = parseFloat(document.getElementById('egr-monto').value);
+  const descripcion = document.getElementById('egr-desc').value;
+
+  if (!fecha)                { showToast('⚠️ Ingresá la fecha'); return; }
+  if (!monto || monto <= 0)  { showToast('⚠️ Ingresá un monto válido'); return; }
+
+  EGRESOS.push({ id: ++egresosSeq, categoria, fecha, monto, descripcion });
+  showToast('✓ Egreso registrado (demo, no persiste)');
+  document.getElementById('egr-monto').value = '';
+  document.getElementById('egr-desc').value  = '';
+  renderEgresos();
+}
+
+function eliminarEgreso(id) {
+  if (!confirm('¿Eliminás este egreso?')) return;
+  EGRESOS = EGRESOS.filter(e => e.id !== id);
+  showToast('✓ Egreso eliminado');
+  renderEgresos();
+}
+
+// ── REPORTES ──
+function renderReportes() {
+  const mesEl = document.getElementById('rep-mes');
+  const anioEl = document.getElementById('rep-anio');
+  if (!mesEl || !anioEl) return;
+  if (!mesEl.dataset.init) { mesEl.value = String(_hoy.getMonth() + 1); mesEl.dataset.init = '1'; }
+  if (!anioEl.value) anioEl.value = String(_hoy.getFullYear());
+
+  const ingresos = REP_PACIENTES.reduce((s,p)=>s+p.pagado,0);
+  const egresos  = EGRESOS.reduce((s,e)=>s+e.monto,0);
+  document.getElementById('rep-ingresos').textContent = '$' + ingresos.toLocaleString('es-AR');
+  document.getElementById('rep-egresos').textContent  = '$' + egresos.toLocaleString('es-AR');
+  document.getElementById('rep-balance').textContent  = '$' + (ingresos-egresos).toLocaleString('es-AR');
+
+  document.getElementById('rep-pacientes-tbody').innerHTML = REP_PACIENTES.map(p => `
+    <tr style="border-top:1px solid var(--v100)">
+      <td style="padding:8px 6px">${p.nombre}</td>
+      <td style="padding:8px 6px;text-align:right">$${p.total.toLocaleString('es-AR')}</td>
+      <td style="padding:8px 6px;text-align:right">$${p.pagado.toLocaleString('es-AR')}</td>
+      <td style="padding:8px 6px;text-align:right;${p.deuda > 0 ? 'color:#dc2626;font-weight:600' : ''}">$${p.deuda.toLocaleString('es-AR')}</td>
+    </tr>`).join('');
+
+  const deudores = REP_PACIENTES.filter(p=>p.deuda>0);
+  document.getElementById('rep-deudores-tbody').innerHTML = deudores.length
+    ? deudores.map(d => `
+      <tr style="border-top:1px solid var(--v100)">
+        <td style="padding:8px 6px">${d.nombre}</td>
+        <td style="padding:8px 6px;text-align:right;color:#dc2626;font-weight:600">$${d.deuda.toLocaleString('es-AR')}</td>
+      </tr>`).join('')
+    : `<tr><td colspan="2" style="padding:20px;text-align:center;color:var(--g400)">Sin deudores</td></tr>`;
 }
 
 // ── SAVE ACTIONS ──
