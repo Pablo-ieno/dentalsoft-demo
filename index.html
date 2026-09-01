@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DentalSoft — Demo Interactiva</title>
+<title>ConsultorioSoft — Demo Interactiva</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -279,18 +279,22 @@ body{font-family:'DM Sans',sans-serif;background:#f0eeff;color:var(--g800);min-h
 <div id="login-screen">
   <div class="login-card">
     <div class="login-logo">
-      <div class="login-logo-icon">🦷</div>
+      <div class="login-logo-icon" id="login-logo-icon">🦷</div>
       <div>
-        <div class="login-logo-text">DentalSoft</div>
+        <div class="login-logo-text">ConsultorioSoft</div>
         <div class="login-logo-sub">Sistema de gestión</div>
       </div>
     </div>
     <div class="login-title">Bienvenido</div>
-    <div class="login-sub">Seleccioná tu perfil e ingresá</div>
+    <div class="login-sub">Elegí tu especialidad y perfil para explorar la demo</div>
+    <div class="login-field">
+      <label>Especialidad del consultorio</label>
+      <select id="login-specialty" class="form-select" onchange="applySpecialty(this.value)"></select>
+    </div>
     <div class="role-cards">
       <div class="role-card active" onclick="selectRole('doctor')" id="role-doctor">
         <div class="role-card-icon">👨‍⚕️</div>
-        <div class="role-card-name">Odontólogo</div>
+        <div class="role-card-name" id="role-doctor-name">Odontólogo</div>
         <div class="role-card-desc">Acceso completo</div>
       </div>
       <div class="role-card" onclick="selectRole('secretary')" id="role-secretary">
@@ -301,7 +305,7 @@ body{font-family:'DM Sans',sans-serif;background:#f0eeff;color:var(--g800);min-h
     </div>
     <div class="login-field">
       <label>Usuario</label>
-      <input type="text" id="login-user" value="odontologa">
+      <input type="text" id="login-user" value="profesional">
     </div>
     <div class="login-field">
       <label>Contraseña</label>
@@ -318,7 +322,7 @@ body{font-family:'DM Sans',sans-serif;background:#f0eeff;color:var(--g800);min-h
 
   <!-- TOPBAR -->
   <div class="topbar">
-    <div class="topbar-logo"><div class="topbar-logo-dot"></div>DentalSoft</div>
+    <div class="topbar-logo"><div class="topbar-logo-dot"></div>ConsultorioSoft</div>
     <div class="spacer"></div>
     <div class="demo-topbar-badge">✦ DEMO</div>
     <div class="topbar-date" id="topbar-date"></div>
@@ -411,34 +415,12 @@ body{font-family:'DM Sans',sans-serif;background:#f0eeff;color:var(--g800);min-h
               <div class="section-title" style="margin-bottom:0">Turnos de hoy</div>
               <button class="btn btn-outline" onclick="nav('agenda',null)" style="font-size:12px;padding:6px 12px">Ver agenda</button>
             </div>
-            <div class="apt-list">
-              <div class="apt-item" onclick="openDetail('Laura Fernández')"><div class="apt-time">09:00</div><div class="apt-info"><div class="apt-name">Laura Fernández</div><div class="apt-treatment">Limpieza y blanqueamiento</div></div><span class="badge badge-confirmed">Confirmado</span></div>
-              <div class="apt-item" onclick="openDetail('Marcos Ruiz')"><div class="apt-time">10:30</div><div class="apt-info"><div class="apt-name">Marcos Ruiz</div><div class="apt-treatment">Control bimestral</div></div><span class="badge badge-confirmed">Confirmado</span></div>
-              <div class="apt-item" onclick="openDetail('Ana Gómez')"><div class="apt-time">11:30</div><div class="apt-info"><div class="apt-name">Ana Gómez</div><div class="apt-treatment">Extracción pieza 26</div></div><span class="badge badge-pending">Pendiente</span></div>
-              <div class="apt-item" onclick="openDetail('Roberto Silva')"><div class="apt-time">14:00</div><div class="apt-info"><div class="apt-name">Roberto Silva</div><div class="apt-treatment">Endodoncia — 1ra sesión</div></div><span class="badge badge-confirmed">Confirmado</span></div>
-              <div class="apt-item"><div class="apt-time">15:30</div><div class="apt-info"><div class="apt-name">Cecilia Torres</div><div class="apt-treatment">Ortodoncia — ajuste</div></div><span class="badge badge-confirmed">Confirmado</span></div>
-            </div>
+            <div class="apt-list" id="dash-apts"></div>
           </div>
           <div style="display:flex;flex-direction:column;gap:14px">
             <div class="card-sm">
               <div class="section-title">Recordatorios urgentes</div>
-              <div style="display:flex;flex-direction:column;gap:8px">
-                <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--v50);border-radius:var(--radius-sm);border:1px solid var(--v200)">
-                  <span style="font-size:16px">📱</span>
-                  <div style="flex:1"><div style="font-size:13px;font-weight:500">Laura Fernández</div><div style="font-size:11px;color:var(--g400)">Mañana 9:00 — Limpieza</div></div>
-                  <button class="btn-wa" onclick="previewWA('Laura Fernández','29 de mayo','9:00','Limpieza y blanqueamiento','351-555-0101')">Enviar</button>
-                </div>
-                <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--v50);border-radius:var(--radius-sm);border:1px solid var(--v200)">
-                  <span style="font-size:16px">📱</span>
-                  <div style="flex:1"><div style="font-size:13px;font-weight:500">Marcos Ruiz</div><div style="font-size:11px;color:var(--g400)">Mañana 10:30 — Control</div></div>
-                  <button class="btn-wa" onclick="previewWA('Marcos Ruiz','29 de mayo','10:30','Control bimestral','351-555-0202')">Enviar</button>
-                </div>
-                <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--v50);border-radius:var(--radius-sm);border:1px solid var(--v200)">
-                  <span style="font-size:16px">📱</span>
-                  <div style="flex:1"><div style="font-size:13px;font-weight:500">Ana Gómez</div><div style="font-size:11px;color:var(--g400)">Mañana 11:30 — Extracción</div></div>
-                  <button class="btn-wa" onclick="previewWA('Ana Gómez','29 de mayo','11:30','Extracción pieza 26','351-555-0303')">Enviar</button>
-                </div>
-              </div>
+              <div style="display:flex;flex-direction:column;gap:8px" id="dash-reminders"></div>
             </div>
             <div class="card-sm">
               <div class="section-title">Acciones rápidas</div>
@@ -626,15 +608,8 @@ body{font-family:'DM Sans',sans-serif;background:#f0eeff;color:var(--g800);min-h
           <button class="tab active" onclick="switchTab(this,'rem-pending')">Pendientes (3)</button>
           <button class="tab" onclick="switchTab(this,'rem-sent')">Enviados hoy (2)</button>
         </div>
-        <div id="rem-pending">
-          <div class="reminder-item"><div class="rem-icon">📱</div><div style="flex:1"><div style="font-size:14px;font-weight:500;color:var(--g800)">Laura Fernández</div><div style="font-size:12px;color:var(--g400);margin-top:2px">Jueves 29/05 · 9:00 hs · Limpieza y blanqueamiento</div><div style="font-size:11px;color:var(--g400)">📱 351-555-0101</div></div><button class="btn-wa" onclick="previewWA('Laura Fernández','29 de mayo','9:00','Limpieza y blanqueamiento','351-555-0101')">📲 Enviar recordatorio</button></div>
-          <div class="reminder-item"><div class="rem-icon">📱</div><div style="flex:1"><div style="font-size:14px;font-weight:500;color:var(--g800)">Marcos Ruiz</div><div style="font-size:12px;color:var(--g400);margin-top:2px">Jueves 29/05 · 10:30 hs · Control bimestral</div><div style="font-size:11px;color:var(--g400)">📱 351-555-0202</div></div><button class="btn-wa" onclick="previewWA('Marcos Ruiz','29 de mayo','10:30','Control bimestral','351-555-0202')">📲 Enviar recordatorio</button></div>
-          <div class="reminder-item"><div class="rem-icon">📱</div><div style="flex:1"><div style="font-size:14px;font-weight:500;color:var(--g800)">Ana Gómez</div><div style="font-size:12px;color:var(--g400);margin-top:2px">Jueves 29/05 · 11:30 hs · Extracción pieza 26</div><div style="font-size:11px;color:var(--g400)">📱 351-555-0303</div></div><button class="btn-wa" onclick="previewWA('Ana Gómez','29 de mayo','11:30','Extracción pieza 26','351-555-0303')">📲 Enviar recordatorio</button></div>
-        </div>
-        <div id="rem-sent" style="display:none">
-          <div class="reminder-item"><div class="rem-icon">✅</div><div style="flex:1"><div style="font-size:14px;font-weight:500;color:var(--g800)">Roberto Silva</div><div style="font-size:12px;color:var(--g400)">Jueves 29/05 · 14:00 hs · Endodoncia</div></div><div style="font-size:12px;color:#16a34a;font-weight:500">✓ Enviado 08:32</div></div>
-          <div class="reminder-item"><div class="rem-icon">✅</div><div style="flex:1"><div style="font-size:14px;font-weight:500;color:var(--g800)">Cecilia Torres</div><div style="font-size:12px;color:var(--g400)">Jueves 29/05 · 15:30 hs · Ortodoncia ajuste</div></div><div style="font-size:12px;color:#16a34a;font-weight:500">✓ Enviado 08:35</div></div>
-        </div>
+        <div id="rem-pending"></div>
+        <div id="rem-sent" style="display:none"></div>
       </div>
 
       <!-- ──── CONFIG ──── -->
@@ -645,7 +620,7 @@ body{font-family:'DM Sans',sans-serif;background:#f0eeff;color:var(--g800);min-h
             <div class="section-title">Datos del consultorio</div>
             <div class="form-grid form-2">
               <div class="form-group"><label class="form-label">Nombre del profesional</label><input class="form-input" value="Dr. Martín García"></div>
-              <div class="form-group"><label class="form-label">Especialidad</label><input class="form-input" value="Odontología general"></div>
+              <div class="form-group"><label class="form-label">Especialidad</label><input class="form-input" id="cfg-especialidad" value="Odontología general"></div>
               <div class="form-group"><label class="form-label">Teléfono</label><input class="form-input" value="+54 351 555-1234"></div>
               <div class="form-group"><label class="form-label">WhatsApp (recordatorios)</label><input class="form-input" value="+54 351 555-1234"></div>
               <div class="form-group" style="grid-column:span 2"><label class="form-label">Dirección</label><input class="form-input" value="Av. Colón 1234, Córdoba Capital"></div>
@@ -669,7 +644,7 @@ body{font-family:'DM Sans',sans-serif;background:#f0eeff;color:var(--g800);min-h
             <div class="user-perm-card">
               <div class="user-perm-header">
                 <div class="topbar-avatar">DG</div>
-                <div style="flex:1"><div style="font-size:14px;font-weight:600;color:var(--g800)">Dr. Martín García</div><div style="font-size:12px;color:var(--g400)">Odontólogo — Administrador del sistema</div></div>
+                <div style="flex:1"><div style="font-size:14px;font-weight:600;color:var(--g800)">Dr. Martín García</div><div style="font-size:12px;color:var(--g400)" id="perm-doctor-role-label">Odontólogo — Administrador del sistema</div></div>
                 <span class="chip chip-v">Acceso total</span>
               </div>
             </div>
@@ -745,7 +720,7 @@ body{font-family:'DM Sans',sans-serif;background:#f0eeff;color:var(--g800);min-h
           <select class="form-select"><option>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option><option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option></select>
         </div>
         <div class="form-group" style="grid-column:span 2"><label class="form-label">Tratamiento</label>
-          <select class="form-select"><option>Consulta / Control</option><option>Limpieza dental</option><option>Blanqueamiento</option><option>Extracción</option><option>Endodoncia</option><option>Ortodoncia — ajuste</option><option>Restauración / Empaste</option><option>Corona / Prótesis</option><option>Implante</option><option>Otro</option></select>
+          <select class="form-select" id="apt-treatment-select"></select>
         </div>
         <div class="form-group" style="grid-column:span 2"><label class="form-label">Notas (opcional)</label><textarea class="form-textarea" placeholder="Indicaciones previas, observaciones..."></textarea></div>
         <div class="form-group"><label class="form-label">Estado</label><select class="form-select"><option>Confirmado</option><option>Pendiente</option></select></div>
@@ -810,7 +785,7 @@ body{font-family:'DM Sans',sans-serif;background:#f0eeff;color:var(--g800);min-h
       <div class="form-grid form-2">
         <div class="form-group"><label class="form-label">Fecha</label><input class="form-input" type="date" value="2025-05-29"></div>
         <div class="form-group"><label class="form-label">Tratamiento</label>
-          <select class="form-select"><option>Consulta</option><option>Limpieza</option><option>Extracción</option><option>Endodoncia</option><option>Restauración</option><option>Blanqueamiento</option><option>Ortodoncia</option><option>Otro</option></select>
+          <select class="form-select" id="hist-treatment-select"></select>
         </div>
         <div class="form-group" style="grid-column:span 2"><label class="form-label">Descripción / Notas clínicas</label><textarea class="form-textarea" placeholder="Procedimiento realizado, observaciones, próximos pasos..."></textarea></div>
         <div class="form-group" style="grid-column:span 2"><label class="form-label">Materiales utilizados</label><input class="form-input" placeholder="Composito A2, anestesia lidocaína... (opcional)"></div>
@@ -918,6 +893,128 @@ APPOINTMENTS[_d] = [
 APPOINTMENTS[_m1] = [{time:'09:30',name:'Pedro Martínez',treatment:'Restauración',status:'confirmed'},{time:'11:00',name:'Diego Romero',treatment:'Consulta',status:'confirmed'}];
 APPOINTMENTS[_m2] = [{time:'10:00',name:'Valentina Cruz',treatment:'Blanqueamiento',status:'confirmed'},{time:'14:30',name:'Laura Fernández',treatment:'Control',status:'pending'}];
 
+// Snapshot de los datos dental originales, para poder restaurarlos al volver a "Odontología"
+const ORIGINAL_PATIENTS_LASTT = PATIENTS.map(p => p.lastT);
+const ORIGINAL_HISTORIES = JSON.parse(JSON.stringify(HISTORIES));
+const ORIGINAL_APPOINTMENTS = JSON.parse(JSON.stringify(APPOINTMENTS));
+
+// ── CATÁLOGO DE ESPECIALIDADES (mismo catálogo que backend/src/config/especialidades.js) ──
+const ESPECIALIDADES = {
+  odontologia:  { nombre:'Odontología general', rolProfesional:'Odontólogo', icono:'🦷',
+    tiposTratamiento:['Consulta / Control','Limpieza dental','Blanqueamiento','Extracción','Endodoncia','Ortodoncia — ajuste','Restauración / Empaste','Corona / Prótesis','Implante','Otro'] },
+  pediatria:    { nombre:'Pediatría', rolProfesional:'Pediatra', icono:'🧒',
+    tiposTratamiento:['Consulta / Control','Control de niño sano','Vacunación','Consulta por enfermedad','Control de crecimiento y desarrollo','Certificado escolar / deportivo','Otro'] },
+  oftalmologia: { nombre:'Oftalmología', rolProfesional:'Oftalmólogo', icono:'👁️',
+    tiposTratamiento:['Consulta / Control','Control de agudeza visual','Fondo de ojo','Tonometría (presión ocular)','Adaptación de lentes de contacto','Control post-operatorio','Otro'] },
+  clinica_medica: { nombre:'Médico/a Clínico/a', rolProfesional:'Médico/a Clínico/a', icono:'🩺',
+    tiposTratamiento:['Consulta / Control','Control de rutina','Certificado médico','Pedido de estudios / análisis','Seguimiento de tratamiento','Otro'] },
+  traumatologia:{ nombre:'Traumatología', rolProfesional:'Traumatólogo/a', icono:'🦴',
+    tiposTratamiento:['Consulta / Control','Evaluación de lesión','Colocación de yeso / férula','Infiltración','Control post-operatorio','Otro'] },
+  kinesiologia: { nombre:'Kinesiología', rolProfesional:'Kinesiólogo/a', icono:'🤸',
+    tiposTratamiento:['Consulta / Evaluación','Sesión de kinesiología','Rehabilitación post-quirúrgica','Kinesiología respiratoria','Control de evolución','Otro'] },
+  cardiologia:  { nombre:'Cardiología', rolProfesional:'Cardiólogo/a', icono:'❤️',
+    tiposTratamiento:['Consulta / Control','Electrocardiograma','Ergometría','Holter','Control post-operatorio','Otro'] },
+  gastroenterologia:{ nombre:'Gastroenterología', rolProfesional:'Gastroenterólogo/a', icono:'🍽️',
+    tiposTratamiento:['Consulta / Control','Videoendoscopia digestiva','Videocolonoscopia','Control de tratamiento','Otro'] },
+  ginecologia:  { nombre:'Ginecología', rolProfesional:'Ginecólogo/a', icono:'🤰',
+    tiposTratamiento:['Consulta / Control','Papanicolaou (PAP)','Colposcopía','Control ginecológico anual','Control de embarazo','Ecografía ginecológica','Otro'] },
+};
+
+// Notas clínicas de ejemplo por especialidad, alineadas 1 a 1 con tiposTratamiento (sin "Otro")
+const NOTES_BY_SPECIALTY = {
+  pediatria: ['Control pediátrico de rutina. Buen estado general, sin signos de alarma.','Peso y talla dentro del percentilo esperado para la edad. Se actualiza calendario de vacunación.','Se aplicó la vacuna correspondiente al calendario nacional. Sin reacciones adversas inmediatas.','Cuadro febril de 2 días de evolución. Diagnóstico: faringitis viral. Se indica tratamiento sintomático.','Desarrollo psicomotor acorde a la edad. Se refuerzan pautas de alimentación.','Examen físico sin hallazgos patológicos. Apto para actividad escolar/deportiva.'],
+  oftalmologia: ['Consulta oftalmológica de rutina. Sin hallazgos relevantes.','Agudeza visual 10/10 en ambos ojos con la corrección actual.','Fondo de ojo sin alteraciones. Papila y retina de aspecto normal.','Presión intraocular dentro de parámetros normales en ambos ojos.','Adaptación de lentes de contacto blandas. Buena tolerancia inicial.','Evolución post-operatoria favorable. Cicatrización sin complicaciones.'],
+  clinica_medica: ['Consulta clínica de rutina. Signos vitales dentro de parámetros normales.','Control anual sin hallazgos significativos. Se solicitan análisis de rutina.','Examen físico general sin contraindicaciones. Se extiende certificado.','Se solicitan análisis de laboratorio de rutina para el próximo control.','Buena adherencia al tratamiento indicado. Se continúa con el esquema actual.'],
+  traumatologia: ['Control traumatológico de rutina. Buena evolución.','Dolor y limitación funcional tras esguince. Se solicita radiografía de control.','Se coloca férula de inmovilización. Control en 15 días.','Infiltración local sin complicaciones. Mejoría inmediata del dolor.','Evolución post-quirúrgica favorable, sin signos de infección.'],
+  kinesiologia: ['Evaluación kinésica inicial. Se plantea plan de tratamiento.','Sesión de ejercicios terapéuticos. Buena tolerancia.','Continúa protocolo de rehabilitación post-quirúrgica. Progreso favorable.','Sesión de kinesiología respiratoria. Mejoría en la mecánica ventilatoria.','Control de evolución del tratamiento. Se ajusta el plan de ejercicios.'],
+  cardiologia: ['Consulta cardiológica de rutina. Sin síntomas referidos.','ECG en ritmo sinusal, sin alteraciones agudas.','Ergometría sin evidencia de isquemia inducible.','Holter de 24 hs sin arritmias significativas.','Buena evolución post-operatoria. Sin signos de descompensación.'],
+  gastroenterologia: ['Consulta gastroenterológica de rutina. Sin síntomas relevantes.','Videoendoscopia sin lesiones significativas.','Videocolonoscopia sin hallazgos patológicos.','Buena respuesta al tratamiento indicado.'],
+  ginecologia: ['Consulta ginecológica de rutina. Sin hallazgos relevantes.','PAP realizado sin dificultades. Se envía a laboratorio.','Colposcopía sin lesiones sospechosas.','Control anual sin hallazgos significativos.','Control de embarazo en curso normal. Se solicitan estudios de rutina.','Ecografía sin hallazgos patológicos.'],
+};
+
+let currentSpecialty = 'odontologia';
+let currentDoctorName = 'Dr. García';
+
+function especialidadPool(specId) {
+  return ESPECIALIDADES[specId].tiposTratamiento.filter(t => t !== 'Otro');
+}
+
+// ── ESPECIALIDAD: aplica el catálogo elegido a todo el demo ──
+function applySpecialty(specId) {
+  currentSpecialty = specId;
+  const esp = ESPECIALIDADES[specId];
+
+  // Login
+  const iconEl = document.getElementById('login-logo-icon');
+  if (iconEl) iconEl.textContent = esp.icono;
+  const roleNameEl = document.getElementById('role-doctor-name');
+  if (roleNameEl) roleNameEl.textContent = esp.rolProfesional;
+
+  // Configuración → Especialidad / rol del profesional
+  const cfgEsp = document.getElementById('cfg-especialidad');
+  if (cfgEsp) cfgEsp.value = esp.nombre;
+  const permLabel = document.getElementById('perm-doctor-role-label');
+  if (permLabel) permLabel.textContent = esp.rolProfesional + ' — Administrador del sistema';
+
+  // Selects de tratamiento en los modales de turno / historia clínica
+  const optsHtml = esp.tiposTratamiento.map(t => `<option>${t}</option>`).join('');
+  const aptSel = document.getElementById('apt-treatment-select');
+  if (aptSel) aptSel.innerHTML = optsHtml;
+  const histSel = document.getElementById('hist-treatment-select');
+  if (histSel) histSel.innerHTML = optsHtml;
+
+  // Rol mostrado en la topbar si ya se inició sesión como profesional
+  if (document.getElementById('app').style.display !== 'none' && role === 'doctor') {
+    const tr = document.getElementById('topbar-role');
+    if (tr) tr.textContent = esp.rolProfesional;
+  }
+
+  const pool = especialidadPool(specId);
+
+  if (specId === 'odontologia') {
+    PATIENTS.forEach((p,i) => p.lastT = ORIGINAL_PATIENTS_LASTT[i]);
+    Object.keys(HISTORIES).forEach(k => delete HISTORIES[k]);
+    Object.assign(HISTORIES, JSON.parse(JSON.stringify(ORIGINAL_HISTORIES)));
+    Object.keys(APPOINTMENTS).forEach(k => delete APPOINTMENTS[k]);
+    Object.assign(APPOINTMENTS, JSON.parse(JSON.stringify(ORIGINAL_APPOINTMENTS)));
+  } else {
+    // Pacientes: tipo de última visita cíclico según la especialidad
+    PATIENTS.forEach((p,i) => p.lastT = pool[i % pool.length]);
+
+    // Turnos: mismos pacientes/horarios/estados, tratamiento según especialidad
+    Object.keys(APPOINTMENTS).forEach(day => {
+      const orig = ORIGINAL_APPOINTMENTS[day];
+      APPOINTMENTS[day] = orig.map((a,i) => ({...a, treatment: pool[i % pool.length]}));
+    });
+
+    // Historias clínicas: mismos pacientes/fechas, tratamiento y nota según especialidad
+    const notes = NOTES_BY_SPECIALTY[specId];
+    const patientOrder = ['Laura Fernández','Marcos Ruiz','Ana Gómez','Roberto Silva'];
+    patientOrder.forEach((name, pIdx) => {
+      const orig = ORIGINAL_HISTORIES[name];
+      if (!orig) return;
+      HISTORIES[name] = orig.slice(0,2).map((h,eIdx) => {
+        const idx = (pIdx + eIdx) % pool.length;
+        return { date:h.date, treatment:pool[idx], notes:notes[idx % notes.length], pay:eIdx===0?h.pay:undefined, method:eIdx===0?h.method:undefined, files:[] };
+      });
+    });
+  }
+
+  // Si la app ya está visible, refrescar las vistas que dependen de estos datos
+  if (document.getElementById('app').style.display !== 'none') {
+    renderCal(); renderPatients(); renderHPatientList(); renderSchedule(); renderDashboardAndReminders();
+  }
+}
+
+function initSpecialtySelector() {
+  const sel = document.getElementById('login-specialty');
+  if (!sel) return;
+  sel.innerHTML = Object.keys(ESPECIALIDADES).map(id =>
+    `<option value="${id}" ${id==='odontologia'?'selected':''}>${ESPECIALIDADES[id].icono} ${ESPECIALIDADES[id].nombre}</option>`
+  ).join('');
+  applySpecialty('odontologia');
+}
+
 let role = 'doctor';
 const _hoy = new Date();
 let calY = _hoy.getFullYear(), calM = _hoy.getMonth(), selDay = _hoy.getDate();
@@ -952,15 +1049,16 @@ function selectRole(r) {
   role = r;
   document.getElementById('role-doctor').classList.toggle('active', r==='doctor');
   document.getElementById('role-secretary').classList.toggle('active', r==='secretary');
-  document.getElementById('login-user').value = r==='doctor' ? 'odontologa' : 'secretaria';
+  document.getElementById('login-user').value = r==='doctor' ? 'profesional' : 'secretaria';
 }
 
 function doLogin() {
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('app').style.display = 'flex';
   const u = role==='doctor'
-    ? {name:'Dra. Ana Rodríguez',rol:'Odontóloga',ini:'AR'}
+    ? {name:'Dra. Ana Rodríguez',rol:ESPECIALIDADES[currentSpecialty].rolProfesional,ini:'AR'}
     : {name:'María García',rol:'Secretaria',ini:'MG'};
+  currentDoctorName = u.name;
   document.getElementById('topbar-av').textContent = u.ini;
   document.getElementById('topbar-name').textContent = u.name;
   document.getElementById('topbar-role').textContent = u.rol;
@@ -1001,7 +1099,7 @@ function doLogin() {
   document.getElementById('stat-deuda-num').textContent = '$' + deudaTotal.toLocaleString('es-AR');
   document.getElementById('stat-egresos-num').textContent = '$' + egresosTotal.toLocaleString('es-AR');
 
-  renderCal(); renderPatients(); renderHPatientList(); renderSchedule();
+  renderCal(); renderPatients(); renderHPatientList(); renderSchedule(); renderDashboardAndReminders();
 }
 
 function doLogout() {
@@ -1114,6 +1212,32 @@ function changeMonth(dir){
   calM+=dir;
   if(calM<0){calM=11;calY--;} if(calM>11){calM=0;calY++;}
   renderCal();
+}
+
+// ── DASHBOARD / RECORDATORIOS (dependen de APPOINTMENTS[hoy]) ──
+function renderDashboardAndReminders(){
+  const apts = APPOINTMENTS[_hoy.getDate()] || [];
+  const phoneOf = name => (PATIENTS.find(p=>p.name===name)||{}).phone || '';
+
+  const dashApts = document.getElementById('dash-apts');
+  if (dashApts) dashApts.innerHTML = apts.map(a => `
+    <div class="apt-item" onclick="openDetail('${a.name}')"><div class="apt-time">${a.time}</div><div class="apt-info"><div class="apt-name">${a.name}</div><div class="apt-treatment">${a.treatment}</div></div><span class="badge ${a.status==='confirmed'?'badge-confirmed':'badge-pending'}">${a.status==='confirmed'?'Confirmado':'Pendiente'}</span></div>`).join('');
+
+  const dashRem = document.getElementById('dash-reminders');
+  if (dashRem) dashRem.innerHTML = apts.slice(0,3).map(a => `
+    <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--v50);border-radius:var(--radius-sm);border:1px solid var(--v200)">
+      <span style="font-size:16px">📱</span>
+      <div style="flex:1"><div style="font-size:13px;font-weight:500">${a.name}</div><div style="font-size:11px;color:var(--g400)">Hoy ${a.time} — ${a.treatment}</div></div>
+      <button class="btn-wa" onclick="previewWA('${a.name}','hoy','${a.time}','${a.treatment}','${phoneOf(a.name)}')">Enviar</button>
+    </div>`).join('');
+
+  const pend = document.getElementById('rem-pending');
+  if (pend) pend.innerHTML = apts.slice(0,3).map(a => `
+    <div class="reminder-item"><div class="rem-icon">📱</div><div style="flex:1"><div style="font-size:14px;font-weight:500;color:var(--g800)">${a.name}</div><div style="font-size:12px;color:var(--g400);margin-top:2px">Hoy · ${a.time} hs · ${a.treatment}</div><div style="font-size:11px;color:var(--g400)">📱 ${phoneOf(a.name)}</div></div><button class="btn-wa" onclick="previewWA('${a.name}','hoy','${a.time}','${a.treatment}','${phoneOf(a.name)}')">📲 Enviar recordatorio</button></div>`).join('');
+
+  const sent = document.getElementById('rem-sent');
+  if (sent) sent.innerHTML = apts.slice(3,5).map(a => `
+    <div class="reminder-item"><div class="rem-icon">✅</div><div style="flex:1"><div style="font-size:14px;font-weight:500;color:var(--g800)">${a.name}</div><div style="font-size:12px;color:var(--g400)">Hoy · ${a.time} hs · ${a.treatment}</div></div><div style="font-size:12px;color:#16a34a;font-weight:500">✓ Enviado</div></div>`).join('');
 }
 
 // ── SCHEDULE ──
@@ -1266,7 +1390,8 @@ function removeFile(i){pendingFiles.splice(i,1);renderAttachList();}
 
 // ── WHATSAPP ──
 function previewWA(name,date,time,treatment,phone){
-  const msg=`Hola ${name} 👋\n\nLe recordamos que tiene turno en el consultorio del *Dr. García* para el *${date}* a las *${time} hs*.\n\n🦷 Tratamiento: ${treatment}\n📍 Av. Colón 1234, Córdoba\n\nEsperamos contar con su presencia. Ante cualquier cambio, comuníquese con anticipación.\n\n¡Hasta pronto! 😊`;
+  const icono = ESPECIALIDADES[currentSpecialty].icono;
+  const msg=`Hola ${name} 👋\n\nLe recordamos que tiene turno en el consultorio del *${currentDoctorName}* para el *${date}* a las *${time} hs*.\n\n${icono} Tratamiento: ${treatment}\n📍 Av. Colón 1234, Córdoba\n\nEsperamos contar con su presencia. Ante cualquier cambio, comuníquese con anticipación.\n\n¡Hasta pronto! 😊`;
   waData={phone:phone.replace(/[^0-9]/g,''),msg};
   document.getElementById('wa-preview').textContent=msg;
   const now=new Date();
@@ -1392,6 +1517,8 @@ function showToast(msg){
   t.textContent=msg;t.style.display='block';
   setTimeout(()=>{t.style.display='none';},3200);
 }
+
+initSpecialtySelector();
 </script>
 </body>
 </html>
